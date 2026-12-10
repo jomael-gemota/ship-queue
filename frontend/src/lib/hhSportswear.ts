@@ -1221,10 +1221,11 @@ export function hhBuyerContact(
 }
 
 export function formatHhBuyerInfo(
-  order: Pick<HHChildOrder, 'customerName' | 'addressLine1' | 'city' | 'state' | 'postalCode'>,
-): { name: string; line1: string; locality: string } {
+  order: Pick<HHChildOrder, 'customerName' | 'addressLine1' | 'addressLine2' | 'city' | 'state' | 'postalCode'>,
+): { name: string; line1: string; locality: string; streetMissing: boolean } {
   const locality = formatHhLocalityLine(order.city, order.state, order.postalCode)
   const rawLine1 = (order.addressLine1 ?? '').trim()
+  const rawLine2 = (order.addressLine2 ?? '').trim()
   const compactLocality = composeCityStatePostal(
     (order.city ?? '').trim(),
     (order.state ?? '').trim(),
@@ -1232,10 +1233,12 @@ export function formatHhBuyerInfo(
   )
   const line1LooksLikeLocality =
     Boolean(compactLocality) && rawLine1.replace(/\s+/g, ' ') === compactLocality
+  const street = !rawLine1 || line1LooksLikeLocality ? rawLine2 : rawLine1
   return {
     name: hhOrDash(order.customerName),
-    line1: !rawLine1 || line1LooksLikeLocality ? HH_MISSING : rawLine1,
+    line1: street ? street : HH_MISSING,
     locality,
+    streetMissing: !street && locality !== HH_MISSING,
   }
 }
 

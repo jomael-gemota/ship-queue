@@ -101,6 +101,7 @@ export function mapScFill(order: ScOrderPayload, buyerBody: unknown | null): HhS
   const city = asString(address?.city);
   const state = asString(address?.stateOrRegion);
   const postalCode = asString(address?.postalCode);
+  // Seller Central sometimes leaves line1 null and puts the only street in line2.
   const street = [asString(address?.line1), asString(address?.line2), asString(address?.line3)].filter(Boolean);
   const customerName =
     asString(address?.name) || asString(buyer?.buyerName) || asString(buyer?.recipientCustomerName);
@@ -110,7 +111,7 @@ export function mapScFill(order: ScOrderPayload, buyerBody: unknown | null): HhS
     customerName: customerName.slice(0, 200),
     customerEmail: order.buyerProxyEmail.slice(0, 200),
     customerPhone: customerPhone.slice(0, 80),
-    addressLine1: asString(address?.line1).slice(0, 200),
+    addressLine1: (street[0] ?? '').slice(0, 200),
     addressLine2: street.slice(1).join(', ').slice(0, 200),
     city: city.slice(0, 80),
     state: state.slice(0, 40),
