@@ -85,6 +85,9 @@ function display(value: string): string {
   return value.trim() || '—';
 }
 
+/** A blank ship-to must not match a blank cart. Empty === empty is how a missing street was marked Ready. */
+const REQUIRED_DETAIL_FIELDS = new Set(['name', 'address1', 'city', 'state', 'zip']);
+
 function itemsFromQty(qtyBySku: Map<string, number>): HhVerifyItem[] {
   return [...qtyBySku.entries()]
     .map(([sku, quantity]) => ({ sku, quantity }))
@@ -210,12 +213,13 @@ function pushRow(
   actual: string,
   match: boolean
 ): void {
+  const missingDetail = REQUIRED_DETAIL_FIELDS.has(field) && !expected.trim();
   rows.push({
     field,
     label,
-    expected: display(expected),
-    actual: display(actual),
-    match,
+    expected: missingDetail ? 'Missing' : display(expected),
+    actual: missingDetail && !actual.trim() ? 'Missing' : display(actual),
+    match: missingDetail ? false : match,
   });
 }
 

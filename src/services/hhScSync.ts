@@ -217,6 +217,9 @@ async function fillChild(
   lastSuccessAt = new Date();
   const itemCount = saved?.items.length ?? child.items.length;
   console.log(`${LOG} Synced ${child.orderId} (${itemCount} item${itemCount === 1 ? '' : 's'})`);
+  if (saved && !saved.addressLine1.trim()) {
+    console.warn(`${LOG} ${child.orderId} synced without a street address`);
+  }
   if (saved && saved.detailsStatus === 'synced' && options.stampSellerNotes) {
     const outcome = await stampSellerNotePo(child.orderId, child.po, scOrder.sellerNotes, cookie);
     await persistChild(groupId, childId, (row) => {
