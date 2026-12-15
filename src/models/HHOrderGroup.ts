@@ -91,7 +91,7 @@ export interface IHHChildOrder {
   cartError: string;
   placeError: string;
   verifyIssues: Array<{ field: string; label: string; expected: string; actual: string }>;
-  verifyRows: Array<{ field: string; label: string; expected: string; actual: string; matched: boolean }>;
+  verifyRows: Array<{ field: string; label: string; expected: string; actual: string; matched: boolean; note: string }>;
   verifiedAt: Date | null;
   items: IHHLineItem[];
 }
@@ -184,6 +184,7 @@ const ChildOrderSchema = new Schema<IHHChildOrder>(
           expected: { type: String, default: '' },
           actual: { type: String, default: '' },
           matched: { type: Boolean, default: true },
+          note: { type: String, default: '' },
         },
       ],
       default: [],

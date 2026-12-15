@@ -14,6 +14,7 @@ import { withHhGroupLock } from '../lib/hhGroupLock';
 import { hhCartItems } from '../lib/hhLineItems';
 import { hhLineCartSku, releaseHhSkuRuleExclusions } from '../lib/hhSkuExclude';
 import { hhShipViaForDraft, type HhShipViaOverride } from '../lib/hhShipVia';
+import { isUspsAbbreviation, stateForCart } from '../lib/usState';
 
 const LOG = '[hh-cart-draft]';
 const MAX_ERROR_LEN = 1000;
@@ -308,6 +309,13 @@ async function draftChild(group: IHHOrderGroup, child: IHHChildOrder, run: HhCar
     return;
   }
   const request = toDraftRequest(stamped, { prefixes: affixes.skuPrefixes, suffixes: affixes.skuSuffixes });
+  const detailState = request.address.state;
+  const postedState = stateForCart(detailState, request.address.country);
+  request.address.state = postedState;
+  const stateNote =
+    !isUspsAbbreviation(detailState) && postedState !== detailState.trim()
+      ? ` · State ${postedState} (order details say ${detailState.trim()})`
+      : '';
   const shipVia = hhShipViaForDraft(request.address, shipViaOverride(child));
   request.shipVia = shipVia.code;
   const result = await createHhB2bDraft(request, group.brand);
@@ -320,7 +328,7 @@ async function draftChild(group: IHHOrderGroup, child: IHHChildOrder, run: HhCar
   run.drafted += 1;
   lastSuccessAt = new Date();
   console.log(
-    `${LOG} Drafted ${child.orderId}${result.remote ? '' : ' (local)'} · Order #${result.orderNumber}${
+    `${LOG} Drafted ${child.orderId}${result.remote ? '' : ' (local)'} · Order #${result.orderNumber}${stateNote}${
       shipVia.code === 'MSB' ? ` · Ship Via USPS Priority (${shipVia.reason || 'override'})` : ''
     }`
   );

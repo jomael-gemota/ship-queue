@@ -146,6 +146,7 @@ async function persistVerification(
       expected: row.expected,
       actual: row.actual,
       matched: row.match,
+      note: row.note ?? '',
     }));
     child.verifiedAt = new Date();
     applyGroupRollup(group);
@@ -271,7 +272,8 @@ export async function verifyHhCart(groupId: string, childId?: string): Promise<v
           cartSkuOverrides(child),
           config.skuPrefixes,
           config.skuSuffixes
-        )
+        ),
+        { requireStateAbbrev: true }
       );
       const issues = issuesFromCompareRows(rows);
       const nextStatus = issues.length === 0 ? 'ready' : 'review';
@@ -576,7 +578,11 @@ export async function liveCompareHhCarts(groupId: string, childId?: string): Pro
         config.skuPrefixes,
         config.skuSuffixes
       );
-      const rows = compareSnapshots(snapshotFromChildCartSkus(child, config.skuPrefixes, config.skuSuffixes), cart);
+      const rows = compareSnapshots(
+        snapshotFromChildCartSkus(child, config.skuPrefixes, config.skuSuffixes),
+        cart,
+        { requireStateAbbrev: true }
+      );
       const issues = issuesFromCompareRows(rows);
       const matched = issues.length === 0;
       let cartStatus = child.cartStatus;
