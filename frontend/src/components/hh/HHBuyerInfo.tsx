@@ -1,5 +1,8 @@
+import { useLocation } from 'react-router-dom'
 import { HH_MISSING, formatHhBuyerInfo } from '../../lib/hhSportswear'
 import type { HHChildOrder } from '../../lib/hhSportswear'
+import { hhBrand, hhBrandFromPath } from '../../lib/hhBrand'
+import { spelledOutStateFlag } from '../../lib/usState'
 
 function BuyerLine({
   value,
@@ -17,7 +20,10 @@ function BuyerLine({
 }
 
 export function HHBuyerInfo({ order }: { order: HHChildOrder }) {
+  const { pathname } = useLocation()
   const info = formatHhBuyerInfo(order)
+  const hellyHansenCart = hhBrand(hhBrandFromPath(pathname)).draftMode === 'b2b'
+  const stateFlag = hellyHansenCart ? spelledOutStateFlag(order) : null
 
   return (
     <div className="leading-5">
@@ -42,6 +48,14 @@ export function HHBuyerInfo({ order }: { order: HHChildOrder }) {
         value={info.locality}
         className="text-[var(--text-100)]"
       />
+      {stateFlag ? (
+        <p
+          className="font-medium text-amber-700 dark:text-amber-300"
+          title={stateFlag.title}
+        >
+          {stateFlag.text}
+        </p>
+      ) : null}
     </div>
   )
 }

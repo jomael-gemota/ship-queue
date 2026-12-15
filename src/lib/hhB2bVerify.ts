@@ -1,6 +1,7 @@
 import type { IHHChildOrder } from '../models/HHOrderGroup';
 import { hhCartItems } from './hhLineItems';
 import { hhCartSku, hhLineCartSku } from './hhSkuExclude';
+import { isUsCountry, isUspsAbbreviation, uspsStateCode } from './usState';
 
 export interface HhVerifyIssue {
   field: string;
@@ -33,6 +34,16 @@ export interface HhCompareRow {
   expected: string;
   actual: string;
   match: boolean;
+  /**
+   * USPS code when a US state was spelled out, or "2-letter code" when the name is not one we know.
+   * On a match, the cart already uses that code. On a miss, the cart still needs it.
+   */
+  note?: string;
+}
+
+export interface HhCompareOptions {
+  /** Helly Hansen drop-ship state must be a 2-letter code. A spelled-out cart state fails the check. */
+  requireStateAbbrev?: boolean;
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -223,14 +234,50 @@ function pushRow(
   });
 }
 
+function compareState(
+  detailsState: string,
+  cartState: string,
+  country: string,
+  requireAbbrev: boolean
+): { match: boolean; note: string } {
+  const detailCode = uspsStateCode(detailsState);
+  const cartCode = uspsStateCode(cartState);
+  if (requireAbbrev && isUsCountry(country) && !isUspsAbbreviation(cartState)) {
+    return { match: false, note: detailCode || '2-letter code' };
+  }
+  if (detailCode && cartCode) {
+    const match = detailCode === cartCode;
+    const note = match && fold(detailsState) !== fold(cartState) ? detailCode : '';
+    return { match, note };
+  }
+  return { match: fold(detailsState) === fold(cartState), note: '' };
+}
+
 /** Side-by-side rows for order details vs live B2B cart, including matches. */
-export function compareSnapshots(details: HhVerifySnapshot, cart: HhVerifySnapshot): HhCompareRow[] {
+export function compareSnapshots(
+  details: HhVerifySnapshot,
+  cart: HhVerifySnapshot,
+  options?: HhCompareOptions
+): HhCompareRow[] {
   const rows: HhCompareRow[] = [];
+  const requireStateAbbrev = Boolean(options?.requireStateAbbrev);
   pushRow(rows, 'name', 'Name', details.name, cart.name, fold(details.name) === fold(cart.name));
   pushRow(rows, 'address1', 'Address', details.address1, cart.address1, fold(details.address1) === fold(cart.address1));
   pushRow(rows, 'address2', 'Address 2', details.address2, cart.address2, fold(details.address2) === fold(cart.address2));
   pushRow(rows, 'city', 'City', details.city, cart.city, fold(details.city) === fold(cart.city));
-  pushRow(rows, 'state', 'State', details.state, cart.state, fold(details.state) === fold(cart.state));
+  if (!details.state.trim()) {
+    pushRow(rows, 'state', 'State', details.state, cart.state, fold(details.state) === fold(cart.state));
+  } else {
+    const compared = compareState(details.state, cart.state, details.country, requireStateAbbrev);
+    rows.push({
+      field: 'state',
+      label: 'State',
+      expected: display(details.state),
+      actual: display(cart.state),
+      match: compared.match,
+      note: compared.note,
+    });
+  }
   pushRow(rows, 'zip', 'ZIP', details.zip, cart.zip, normalizeZip(details.zip) === normalizeZip(cart.zip));
   pushRow(
     rows,
@@ -270,12 +317,14 @@ export function issuesFromCompareRows(rows: HhCompareRow[]): HhVerifyIssue[] {
     .map((row) => ({
       field: row.field,
       label: row.label,
-      expected: row.expected,
+      expected: row.field === 'state' && row.note ? row.note : row.expected,
       actual: row.actual,
     }));
 }
 
 /** Compare stored Seller Central order details to a live Helly Hansen B2B document. */
 export function compareHhDetailsToB2bDraft(child: IHHChildOrder, document: Record<string, unknown>): HhVerifyIssue[] {
-  return issuesFromCompareRows(compareSnapshots(snapshotFromChild(child), snapshotFromB2bDocument(document)));
+  return issuesFromCompareRows(
+    compareSnapshots(snapshotFromChild(child), snapshotFromB2bDocument(document), { requireStateAbbrev: true })
+  );
 }

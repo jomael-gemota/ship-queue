@@ -89,7 +89,7 @@ export interface HHChildOrderDto {
     sellerNotesError: string;
     detailsError: string;
   verifyIssues: Array<{ field: string; label: string; expected: string; actual: string }>;
-  verifyRows: Array<{ field: string; label: string; expected: string; actual: string; match: boolean }>;
+  verifyRows: Array<{ field: string; label: string; expected: string; actual: string; match: boolean; note: string }>;
   verifiedAt: string | null;
   items: HHLineItemDto[];
 }
@@ -228,6 +228,7 @@ function serializeOrder(order: IHHChildOrder): HHChildOrderDto {
       expected: row.expected ?? '',
       actual: row.actual ?? '',
       match: Boolean(row.matched),
+      note: row.note ?? '',
     })),
     verifiedAt: order.verifiedAt instanceof Date ? order.verifiedAt.toISOString() : order.verifiedAt ? String(order.verifiedAt) : null,
     items: (order.items ?? []).map(serializeItem),

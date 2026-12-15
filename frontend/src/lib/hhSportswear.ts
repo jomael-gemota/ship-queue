@@ -267,6 +267,8 @@ export interface HHCompareRow {
   expected: string
   actual: string
   match: boolean
+  /** USPS code, or "2-letter code", when order details spelled the state out. */
+  note?: string
 }
 
 export interface HHChildOrder {

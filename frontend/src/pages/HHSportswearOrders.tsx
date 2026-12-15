@@ -8,6 +8,7 @@ import { HHNotesField } from '../components/hh/HHNotesField'
 import { HHVerifyCompare, HHVerifiedCell } from '../components/hh/HHVerifyCompare'
 import { useHHList } from '../context/HHListContext'
 import { hhBrand, hhUsesOrderDetailsDraft } from '../lib/hhBrand'
+import { spelledOutStateFlag } from '../lib/usState'
 import { deleteHHGroup, deleteHHOrder, downloadHHGroupExport, formatCreatedAt, hhCartCanVerify, hhDraftableOrders, hhExcludedItems, hhFilterSummary, hhGroupAllPlaced, hhGroupHasPlaced, hhHasCartDraft, hhHasSyncedDetails, hhOrderCanDraft, hhOrderCanPlace, hhOrderDetailsTitle, hhOrderDraftTitle, hhOrderIsLocked, hhPlaceActionTitle, hhPlaceableOrders } from '../lib/hhSportswear'
 import {
   DeleteBatchButton,
@@ -356,7 +357,12 @@ export default function HHSportswearOrders() {
                     </Td>
                     <Td compact>
                       <span className="inline-flex items-center gap-1.5">
-                        <HHCartBadge status={order.cartStatus} issues={order.verifyIssues} error={order.cartError} />
+                        <HHCartBadge
+                          status={order.cartStatus}
+                          issues={order.verifyIssues}
+                          error={order.cartError}
+                          stateNote={spelledOutStateFlag(order)?.text}
+                        />
                         {skuRules ? (
                           <HHCartSkuNotice
                             items={order.items}
