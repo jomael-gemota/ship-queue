@@ -104,6 +104,12 @@ function CheckGlyph({ match }: { match: boolean }) {
   )
 }
 
+function stateRowNote(row: HHCompareRow): string {
+  const note = (row.note ?? '').trim()
+  if (row.field !== 'state' || !note) return ''
+  return row.match ? `Cart uses the abbreviation ${note}` : `Cart expects ${note}`
+}
+
 function CompareValue({ value, mismatch }: { value: string; mismatch: boolean }) {
   const empty = value === '—'
   return (
@@ -231,6 +237,15 @@ function CompareTable({
                 }`}
               >
                 <SkuFieldLabel row={row} items={items} skuRules={skuRules} orderDetails={orderDetails} />
+                {stateRowNote(row) ? (
+                  <p
+                    className={`mt-0.5 whitespace-normal text-[11px] font-medium ${
+                      row.match ? 'text-amber-700 dark:text-amber-300' : 'text-red-700 dark:text-red-300'
+                    }`}
+                  >
+                    {stateRowNote(row)}
+                  </p>
+                ) : null}
               </td>
               <td className="px-3 py-2.5">
                 <CompareValue value={row.expected} mismatch={!row.match} />

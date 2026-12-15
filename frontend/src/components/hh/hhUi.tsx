@@ -903,10 +903,13 @@ export function HHCartBadge({
   status,
   issues,
   error,
+  stateNote,
 }: {
   status: HHCartStatus
   issues?: HHVerifyIssue[]
   error?: string
+  /** Shown when order details spell the state out and the cart is not already in Review. */
+  stateNote?: string
 }) {
   const orderDetails = useOrderingBrand().draftMode === 'order-details'
   const message = (error ?? '').trim()
@@ -924,16 +927,20 @@ export function HHCartBadge({
   const column = hhCartColumnStatus(status)
   if (column === 'none') return <HHSummaryDash />
   const badge = <HHToneBadge tone={cartTone(column)}>{HH_CART_STATUS_LABELS[column]}</HHToneBadge>
-  const content =
+  const reviewText =
     column === 'review' && issues && issues.length > 0
       ? issues.map((issue) => `${issue.label}: ${issue.expected} → ${issue.actual}`).join('\n')
-      : column === 'ready'
-        ? status === 'placed'
-          ? 'Cart matched; order is placed'
-          : orderDetails
-            ? 'Matched the portal draft'
-            : 'Matched the live B2B draft'
-        : undefined
+      : ''
+  const readyText =
+    column === 'ready'
+      ? status === 'placed'
+        ? 'Cart matched; order is placed'
+        : orderDetails
+          ? 'Matched the portal draft'
+          : 'Matched the live B2B draft'
+      : ''
+  const abbrev = column === 'review' || orderDetails ? '' : (stateNote ?? '').trim()
+  const content = [reviewText, readyText, abbrev].filter(Boolean).join('\n')
   if (!content) return badge
   return <Tooltip content={content}>{badge}</Tooltip>
 }

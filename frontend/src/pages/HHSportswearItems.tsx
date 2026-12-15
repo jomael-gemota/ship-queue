@@ -8,6 +8,7 @@ import { HHNotesField } from '../components/hh/HHNotesField'
 import { HHVerifiedCell } from '../components/hh/HHVerifyCompare'
 import { useHHList } from '../context/HHListContext'
 import { hhBrand, hhUsesOrderDetailsDraft } from '../lib/hhBrand'
+import { spelledOutStateFlag } from '../lib/usState'
 import {
   getHHB2bConfig,
   hhCartErrorMentionsSku,
@@ -488,7 +489,12 @@ export default function HHSportswearItems() {
               sellerNotesError={order.sellerNotesError}
               error={order.detailsError}
             />
-            <HHCartBadge status={order.cartStatus} issues={order.verifyIssues} error={order.cartError} />
+            <HHCartBadge
+              status={order.cartStatus}
+              issues={order.verifyIssues}
+              error={order.cartError}
+              stateNote={spelledOutStateFlag(order)?.text}
+            />
             <HHShipViaChip
               order={order}
               busy={cartDraftBusyId === order.id}
