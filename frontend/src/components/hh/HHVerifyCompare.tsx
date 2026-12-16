@@ -18,6 +18,7 @@ import { skuRemovalMarks } from '../../lib/hhCartSkuNotice'
 import { BackIcon, EyeIcon, Spinner } from '../labels/labelUi'
 import { Tooltip } from '../Tooltip'
 import { HHVerifiedSummary } from './hhUi'
+import { HHStateCodeHelpButton } from './HHStateCodeHelp'
 
 type SkuRules = { prefixes: string[]; suffixes: string[]; initials: string[] }
 
@@ -239,11 +240,12 @@ function CompareTable({
                 <SkuFieldLabel row={row} items={items} skuRules={skuRules} orderDetails={orderDetails} />
                 {stateRowNote(row) ? (
                   <p
-                    className={`mt-0.5 whitespace-normal text-[11px] font-medium ${
+                    className={`mt-0.5 flex items-center gap-1 whitespace-normal text-[11px] font-medium ${
                       row.match ? 'text-amber-700 dark:text-amber-300' : 'text-red-700 dark:text-red-300'
                     }`}
                   >
-                    {stateRowNote(row)}
+                    <span>{stateRowNote(row)}</span>
+                    <HHStateCodeHelpButton state={row.expected} />
                   </p>
                 ) : null}
               </td>

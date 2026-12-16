@@ -94,6 +94,23 @@ for (const [name, code] of NAME_TO_CODE) {
   NAMES.set(stateKey(name), code)
 }
 
+/** Every spelled-out name the cart will turn into a code, in list order. */
+export function uspsStateEquivalents(): Array<{ name: string; code: string }> {
+  return NAME_TO_CODE.map(([name, code]) => ({ name, code }))
+}
+
+/** List name to scroll to for an order-detail state. Falls back to the canonical name for that code. */
+export function uspsStateFocusName(state: string | null | undefined): string | null {
+  const key = stateKey(state ?? '')
+  if (!key) return null
+  const named = NAME_TO_CODE.find(([name]) => stateKey(name) === key)
+  if (named) return named[0]
+  const code = CODES.has(key) ? key : NAMES.get(key)
+  if (!code) return null
+  const canonical = NAME_TO_CODE.find(([, rowCode]) => rowCode === code)
+  return canonical?.[0] ?? null
+}
+
 function isUsCountry(country: string | null | undefined): boolean {
   const key = (country ?? '')
     .trim()
