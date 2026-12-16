@@ -3,6 +3,7 @@ import { HH_MISSING, formatHhBuyerInfo } from '../../lib/hhSportswear'
 import type { HHChildOrder } from '../../lib/hhSportswear'
 import { hhBrand, hhBrandFromPath } from '../../lib/hhBrand'
 import { spelledOutStateFlag } from '../../lib/usState'
+import { HHStateCodeHelpButton } from './HHStateCodeHelp'
 
 function BuyerLine({
   value,
@@ -49,11 +50,9 @@ export function HHBuyerInfo({ order }: { order: HHChildOrder }) {
         className="text-[var(--text-100)]"
       />
       {stateFlag ? (
-        <p
-          className="font-medium text-amber-700 dark:text-amber-300"
-          title={stateFlag.title}
-        >
-          {stateFlag.text}
+        <p className="flex items-start gap-1 font-medium text-amber-700 dark:text-amber-300" title={stateFlag.title}>
+          <span>{stateFlag.text}</span>
+          <HHStateCodeHelpButton state={order.state} />
         </p>
       ) : null}
     </div>

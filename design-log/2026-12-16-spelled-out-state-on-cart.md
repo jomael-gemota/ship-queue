@@ -27,6 +27,9 @@ Order details are not wrong — that is the Amazon value.
   After a draft, it says the cart uses that abbreviation (`NY`). An order
   already placed with the full name keeps a note that says so. That does not
   rewrite a placed cart.
+- The spelled-out note has a ? button. It opens the shared name-to-code list,
+  scrolled to that order's state with the row highlighted. The same button
+  sits on the state row in the cart check.
 
 ## Consequences
 
